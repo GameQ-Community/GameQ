@@ -83,10 +83,10 @@ jobs:
   cleanup:
     name: Cleanup
     needs: tests
-    if: env.ACT != 'true'
     runs-on: ubuntu-latest
     steps:
     - name: Finish coverage (Coveralls)
       uses: coverallsapp/github-action@v2
+      if: env.ACT != 'true'
       with:
         parallel-finished: true 
