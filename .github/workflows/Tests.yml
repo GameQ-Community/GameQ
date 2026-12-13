@@ -9,7 +9,7 @@ on:
       - v3
 
 jobs:
-  CI:
+  tests:
     runs-on: ubuntu-22.04
     continue-on-error: ${{ matrix.experimental }}
     strategy:
@@ -67,13 +67,26 @@ jobs:
         if: env.ACT != 'true'
         with:
             cli-args: "--format=php-clover build/logs/clover.xml --revision=${{ github.event.pull_request.head.sha || github.sha }}"
-
-  Finish:
-    needs: CI
-    if: ${{ always() }} && env.ACT != 'true'
+            
+  tests-passed:
+    name: Tests Passed
+    if: always()
+    needs: tests
     runs-on: ubuntu-latest
     steps:
-    - name: Coveralls Finished
+      - name: Verify matrix
+        env:
+          RESULT: ${{ needs.tests.result }}
+        run: |
+          test "$RESULT" = "success"
+
+  cleanup:
+    name: Cleanup
+    needs: tests
+    if: env.ACT != 'true'
+    runs-on: ubuntu-latest
+    steps:
+    - name: Finish coverage (Coveralls)
       uses: coverallsapp/github-action@v2
       with:
         parallel-finished: true 
